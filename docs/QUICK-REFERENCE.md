@@ -1,6 +1,6 @@
 # Quick Reference
 
-> **Last updated:** 2026-10-10  
+> **Last updated:** 2026-11-30  
 > Common patterns for developers building with the Claude API.
 
 ## Authentication
@@ -60,12 +60,12 @@ console.log(response.content[0].text);
 | Opus 4.8 | `claude-opus-4-8` | Legacy (still available) |
 | Opus 4.7 | `claude-opus-4-7` | Legacy (still available) |
 | Opus 4.6 | `claude-opus-4-6` | Legacy (still available) |
-| Opus 4.5 | `claude-opus-4-5-20251101` | Legacy (still available) |
+| Opus 4.5 | `claude-opus-4-5-20251101` | **Deprecated** (Nov 23, 2026); retires Jan 22, 2027; migrate to `claude-opus-5-5` |
 | Sonnet 4.6 | `claude-sonnet-4-6` | Legacy (still available) |
 | Haiku 4.5 | `claude-haiku-4-5-20251001` | Legacy (still available); 200k ctx |
 
 > **Limited availability (verified organizations):** `claude-mythos-5-2` — same specs and pricing as Fable 5.2; `claude-mythos-5-1` — same specs as Fable 5.1.  
-> **Deprecated:** `claude-sonnet-4-5-20250929` — retires Nov 30, 2026; migrate to `claude-sonnet-5-5`.  
+> **Deprecated:** `claude-sonnet-4-5-20250929` — retires Nov 30, 2026; migrate to `claude-sonnet-5-5`. `claude-opus-4-5-20251101` — retires Jan 22, 2027; migrate to `claude-opus-5-5`.  
 > **Retired:** `claude-opus-4-1` (Aug 5, 2026) — returns errors; migrate to a current model.
 
 ---

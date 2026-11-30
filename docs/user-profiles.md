@@ -1,7 +1,7 @@
 # User Profiles and Organization Webhooks
 
 > **Last updated:** 2026-11-23  
-> **Sources:** platform.claude.com/docs/en/manage-claude/user-profiles, platform.claude.com/docs/en/manage-claude/organization-webhooks, platform.claude.com/docs/en/release-notes/overview (Oct 20, Oct 21, Nov 16 and Nov 17, 2026)
+> **Sources:** platform.claude.com/docs/en/manage-claude/user-profiles, platform.claude.com/docs/en/manage-claude/organization-webhooks, platform.claude.com/docs/en/release-notes/overview (Oct 20, Oct 21, Nov 16, Nov 17 and Nov 23, 2026)
 
 **Summary:** User profiles tell Anthropic which of your end customers each API request is for, so a safety enforcement action can apply to one end customer instead of your whole organization. Launched on Oct 20, 2026 on the non-beta `/v1/user_profiles` endpoints (`client.user_profiles` in Python, `client.userProfiles` in TypeScript); earlier SDK releases had them in beta behind `user-profiles-*` headers. On their own, profiles don't change billing or pricing; with [Linked billing](./linked-billing.md) (beta, Nov 17, 2026) a profile is also how you identify the customer to bill. Since Oct 21, 2026 a profile also shows whether Anthropic has restricted or banned that end customer, and organization webhooks (beta) can notify you when that changes.
 
@@ -117,7 +117,7 @@ profile = client.user_profiles.update(
 
 ## Organization webhooks (beta, Oct 20, 2026)
 
-Admin API endpoints that register HTTPS endpoints for enforcement events and (since Nov 16, 2026) encryption key events. Beta header `webhooks-2026-10-07` (the SDK and CLI send it). Access: organizations with HIPAA readiness enabled can't use them; organizations that can use customer-managed encryption keys (CMEK) have them; any other organization requests access through its Anthropic account team. Without access, requests return `404`. Credentials: an Admin API key, an OAuth bearer token with `org:admin`, or a personal / service account key not scoped to a workspace.
+Admin API endpoints that register HTTPS endpoints for enforcement events, (since Nov 16, 2026) encryption key events and (since Nov 23, 2026) customer-owned storage events. Beta header `webhooks-2026-10-07` (the SDK and CLI send it). Access: organizations with HIPAA readiness enabled can't use them; organizations that can use customer-managed encryption keys (CMEK) have them; any other organization requests access through its Anthropic account team. Without access, requests return `404`. Credentials: an Admin API key, an OAuth bearer token with `org:admin`, or a personal / service account key not scoped to a workspace.
 
 | Event                                      | Trigger                                                      |
 | ------------------------------------------ | ------------------------------------------------------------ |
@@ -141,6 +141,22 @@ For organizations using [customer-managed encryption keys](https://platform.clau
 - Events can be missed (no traffic on the key, KMS outage, multi-org failures, or the Default Workspace's own key failing), so also alert on the `cmek_key_*` Messages API errors and periodically catch up on missed events.
 - Admins can also manage endpoints for these events in the Console (**Webhooks** page, **Organization** tab).
 - If your Default Workspace uses CMEK, endpoint `name`, `description` and signing secret are encrypted with that key; while the key is unusable, deliveries and most endpoint requests fail (usually `500`) and undeliverable events are dropped.
+
+### Customer-owned storage events (Nov 23, 2026)
+
+For buckets you use as [customer-owned storage](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/customer-owned-storage) with [Enterprise Frontier Safeguards](./enterprise-frontier-safeguards.md) (the Admin API calls such a bucket External Storage):
+
+| Event                        | Trigger                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| `external_storage.failed`    | A bucket fails Anthropic's daily check                                         |
+| `external_storage.recovered` | After `external_storage.failed`, the bucket passes a check again               |
+
+- `data.id` names the bucket (`estrg_` prefix); the event doesn't say why it failed or which workspaces use it. Only the daily check triggers these; there's no test event. Anthropic usually also emails members whose role lets them manage encryption keys (such as `admin`).
+- The check covers buckets used for Sealed Safety Data and buckets in `draining` status. Don't rely on these events for a bucket that receives only Transcripts and Safety Cases.
+- Timing: `failed` usually about 15 minutes after the failing check (not re-sent while the bucket keeps failing); `recovered` usually within minutes of the next passing check. Because the check is daily, an event can arrive a day or more after the change.
+- After returning `2xx`, get the bucket with `GET /v1/organizations/external_storage/{external_storage_id}` (Admin API key or `org:admin` token, beta header `efs-2026-10-01`). If `status.healthy` is `false`, tell your Anthropic account team at once (Sealed Safety Data that doesn't reach the bucket might be lost), fix the bucket, and check again about a day after `status.last_checked_at`. If it is `true` after a failure, tell the account team it works again.
+- Find affected workspaces by listing workspaces with `include_default=true` and matching `external_storage_id` under `inference_data_privacy`.
+- Events can be missed (failures between two checks, checks with no result, failures before you subscribed), so also watch for objects arriving in the bucket and catch up on missed events regularly.
 
 | Task                    | Request                                                                    |
 | ----------------------- | -------------------------------------------------------------------------- |

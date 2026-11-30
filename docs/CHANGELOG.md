@@ -1,5 +1,47 @@
 # Knowledge Base Changelog
 
+## 2026-11-30 — Incremental Update
+
+Sources:
+
+- https://platform.claude.com/docs/en/release-notes/overview.md (new entries: Nov 20 and Nov 23, 2026)
+- https://platform.claude.com/docs/en/about-claude/models/overview.md (redirects to https://platform.claude.com/docs/en/models/overview.md)
+- https://platform.claude.com/docs/en/about-claude/model-deprecations.md
+- https://platform.claude.com/docs/en/about-claude/pricing.md
+- https://platform.claude.com/docs/en/models/opus-5-5/migration-guide.md
+- https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/overview.md
+- https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/setup-console.md
+- https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/customer-owned-storage.md
+- https://platform.claude.com/docs/en/manage-claude/api-and-data-retention.md
+- https://platform.claude.com/docs/en/manage-claude/organization-webhooks.md
+- https://platform.claude.com/docs/en/manage-claude/analytics-api.md
+- https://platform.claude.com/docs/en/cli-sdks-libraries/overview.md
+- https://github.com/anthropics/anthropic-sdk-python/releases and https://github.com/anthropics/anthropic-sdk-typescript/releases: **could not fetch** (HTTP 403 from this environment's network proxy, also via api.github.com; ninth run in a row). Left for the next scheduled run.
+
+### Changes
+
+- **Claude Opus 4.5 deprecated (Nov 23, 2026)** — `claude-opus-4-5-20251101` (and `claude-opus-4-5`) retires on the Claude API on **Jan 22, 2027**; replacement `claude-opus-5-5`. The deprecations page lists it as "Deprecated" (deprecated Nov 23, 2026). `MODELS.md` showed "not sooner than Nov 24, 2026" and "Active"; updated the legacy row, the note and the quick-reference lists. Specs and prices unchanged (200K context, 64K max output, $5 / $25).
+- **Enterprise Frontier Safeguards (Nov 23, 2026, beta)** — ZDR for eligible organizations using Covered Models (Fable / Mythos), with Sealed Safety Data in a bucket in your own cloud account; on Claude Platform, Claude Platform on AWS and Claude Models on Google Cloud (Anthropic managed). New file `enterprise-frontier-safeguards.md`; Fable 5.2 data retention note in `MODELS.md` now mentions EFS ZDR; beta header `efs-2026-10-01` (Admin API `external_storage` requests, from the organization webhooks page) added to `README.md`.
+- **Customer-owned storage webhook events (Nov 23, 2026, beta)** — `external_storage.failed` / `external_storage.recovered` for organization webhooks. New subsection in `user-profiles.md`.
+- **Claude Enterprise Analytics API counting changes (Nov 20 and Nov 23, 2026)** — new Chat and Cowork unified session rule (gradual rollout) and fixes for web search, connector user and project activity undercounts (project fix live Nov 24). New table in `usage-cost-analytics-api.md`.
+- **SDK versions** — the SDK overview page now lists Python 2.14.0 and TypeScript 1.14.0 (was 2.12.0 / 1.12.0). Version line in `README.md` updated. Per-release details not verified (changelogs blocked).
+- **Models overview diff** — apart from Opus 4.5's status, no mismatches: IDs, prices, context, max output, default effort, knowledge cutoffs and retirement dates match `MODELS.md`. Claude Sonnet 4.5's retirement date is today (Nov 30, 2026); on this run the deprecations page still listed it as "Deprecated" and the models overview still lists it, so it stays in the legacy table. The next run should check whether it has moved to "Retired".
+
+Not verified this run: SDK changelogs (fetch blocked); EFS on Amazon Bedrock, bucket setup details and the EFS FAQ (not fetched; linked from `enterprise-frontier-safeguards.md`).
+
+### Files Modified
+
+| File                                | Change                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------ |
+| `enterprise-frontier-safeguards.md` | New: Enterprise Frontier Safeguards (beta)                                     |
+| `MODELS.md`                         | Opus 4.5 deprecation (retires Jan 22, 2027); Sonnet 4.5 status note; EFS note  |
+| `QUICK-REFERENCE.md`                | Opus 4.5 marked deprecated                                                     |
+| `structured-outputs.md`             | Opus 4.5 marked deprecated in the supported-model list                         |
+| `user-profiles.md`                  | `external_storage.*` webhook events                                            |
+| `usage-cost-analytics-api.md`       | Claude Enterprise Analytics API counting changes                              |
+| `README.md`                         | SDK versions, index rows and dates, model ID comment, EFS beta header row      |
+| `CHANGELOG.md`                      | This entry                                                                     |
+
 ## 2026-11-23 — Incremental Update
 
 Sources:

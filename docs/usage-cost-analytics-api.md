@@ -1,7 +1,7 @@
 # Usage and Cost Analytics API (beta)
 
-> **Last updated:** 2026-11-02  
-> **Sources:** platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api, platform.claude.com/docs/en/manage-claude/usage-cost-api, platform.claude.com/docs/en/manage-claude/analytics-api, platform.claude.com/docs/en/release-notes/overview (Oct 29, 2026)  
+> **Last updated:** 2026-11-30  
+> **Sources:** platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api, platform.claude.com/docs/en/manage-claude/usage-cost-api, platform.claude.com/docs/en/manage-claude/analytics-api, platform.claude.com/docs/en/release-notes/overview (Oct 29, Nov 20 and Nov 23, 2026)  
 > **Status:** Beta since Oct 29, 2026. Beta header: `analytics-usage-cost-2026-08-24`
 
 **Summary:** Two Admin API endpoints that report historical token usage and cost for a Claude Console or Claude Enterprise organization, filtered and grouped by model, workspace, API key, actor (user / service account / federated identity / API key), service tier and more. The same endpoints, parameters and response fields serve both kinds of organization.
@@ -267,6 +267,19 @@ for await (const row of rows) {
 ```
 
 Per-user Claude Code cost: `products[]=claude_code&group_by[]=actor` on the cost endpoint.
+
+## Claude Enterprise Analytics API: counting changes (Nov 20 and Nov 23, 2026)
+
+These release notes change the numbers returned by the engagement endpoints of the Claude Enterprise Analytics API (`/v1/organizations/analytics/`), not the Usage and Cost Analytics API above. None of them recount days before the dates given, so values you already pulled for later days can change.
+
+| Date | Change | Affected fields | From data for (UTC) |
+| ---- | ------ | --------------- | ------------------- |
+| Nov 20, 2026 | New session rule for Chat and Cowork unified: a session starts the first time on a UTC day that Claude runs a Bash command, creates a file or edits a file in the chat, and ends when the day ends (previously: once a chat moved into a Cowork cloud session, including on later days). Rolls out gradually; the API doesn't say which rule a chat follows. | List User Activity `chat_cowork_unified_metrics.chat` / `.sessions` (session, message, conversation, action, file edit, connector, skill and artifact counts can go up or down); some third-party skill / plugin names missing (Get Skill Usage spend can be lower or `null`; Get Plugin Usage can show `plugin_name: "third-party"`); Get Connector Usage user counts can be lower | Gradual rollout, no recount |
+| Nov 23, 2026 | Fix: web search undercount in List User Activity | `web_search_count` can be higher (mostly from Chat and Cowork unified) | Nov 17, 2026 |
+| Nov 23, 2026 | Fix: connector user undercount after the session change | Get Connector Usage `individual_auth_distinct_user_count`, `managed_auth_distinct_user_count` can be higher or no longer `null` | Nov 19, 2026 |
+| Nov 24, 2026 (announced Nov 23) | Fix: project activity undercount (e.g. messages after a chat moves into a Cowork cloud session) | Get Chat Project Usage `message_count`, `distinct_conversation_count`, `distinct_user_count` (more projects can appear); List User Activity filtered by `project_id` (`message_count`, `distinct_conversation_count`, `last_activity_date`) | Nov 20, 2026 |
+
+With the `project_id` filter, a user's chat `message_count` can be higher than without it, because without the filter some of those messages count in `chat_cowork_unified_metrics.sessions.message_count`. Source: [release notes](https://platform.claude.com/docs/en/release-notes/overview), [Claude Enterprise Analytics API](https://platform.claude.com/docs/en/manage-claude/analytics-api).
 
 ## Related
 

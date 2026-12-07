@@ -1,6 +1,6 @@
 # Managed Agents (Beta)
 
-> **Last updated:** 2026-11-16  
+> **Last updated:** 2026-12-07  
 > **Status:** Beta — active development  
 > **SDK changelog:** v0.100.0+ (May 2026), v0.115.0 (June 2026), v0.116.0–v1.0.0 Python / v0.110.0–v0.120.0 TypeScript (July–Aug 2026), v1.5.0 Python / v0.125.0 TypeScript (Sep 2026)
 
@@ -180,6 +180,29 @@ session = client.beta.sessions.create(
     memory_store_ids=[memory.id],
 )
 ```
+
+## Claude Managed Agents on Amazon Bedrock (beta, Dec 1, 2026)
+
+Managed Agents is in beta on Amazon Bedrock. AWS operates and bills it, and AWS IAM controls access. You send requests to Amazon Bedrock signed with your AWS credentials; the agent's built-in tools run in your own AWS account (Amazon Bedrock AgentCore Runtime, one container per session) or on your own machine. MCP tools go through Amazon Bedrock AgentCore Gateway; Amazon EventBridge can run agents on a schedule. AWS account setup, agent creation and the API differences from the Anthropic-hosted service are in [AWS's documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock.html). Source: [Claude Managed Agents for Amazon Bedrock](https://platform.claude.com/docs/en/managed-agents/amazon-bedrock).
+
+- **Client:** a different client from Claude in Amazon Bedrock (`bedrock-mantle`), shipped in the same SDK packages (install the latest version). It sends requests to `https://bedrock.{region}.amazonaws.com/anthropic` and finds credentials through the default AWS credential chain.
+- **Environment:** set `AWS_REGION` to a region where Managed Agents is available, and unset `AWS_BEARER_TOKEN_BEDROCK` so requests are signed with your AWS credentials. In the `ant` CLI, set `ANTHROPIC_BEDROCK_REGION` (not `AWS_REGION`) and use the `beta:bedrock:*` commands.
+- **Resources:** only agents (`client.beta.agents`), sessions (`client.beta.sessions`) and memory stores (`client.beta.memory_stores`; TypeScript `client.beta.memoryStores`). Creating an agent uses `BedrockAgentCreateParams`, which requires `execution_identity`; AWS's documentation lists its values and the `model` values.
+- **Permission policy defaults differ:** an agent toolset or MCP toolset sent with no permission policy gets `auto` (or `always_ask` where `auto` isn't available), so calls can pause for confirmation. A client written for the Claude API, where agent toolset calls don't pause by default, should [handle confirmation requests](https://platform.claude.com/docs/en/managed-agents/permission-policies#respond-to-confirmation-requests). Under `auto`, tools that an MCP server adds later can run without approval; set `always_ask` on the toolset (and on any `configs` entry showing another policy) if a person must approve.
+
+```python
+from anthropic import AnthropicBedrock
+
+client = AnthropicBedrock()  # AWS_REGION set; AWS_BEARER_TOKEN_BEDROCK unset
+```
+
+```typescript
+import { AnthropicBedrock } from "@anthropic-ai/bedrock-sdk";
+
+const client = new AnthropicBedrock(); // AWS_REGION set; AWS_BEARER_TOKEN_BEDROCK unset
+```
+
+(From the official page. Request shapes on Bedrock can differ from the Anthropic-hosted service; see AWS's documentation.) The [Terraform provider](./terraform-provider.md) can manage agents, memory stores and memories on this platform.
 
 ## Self-Hosted Claude Managed Agents (Nov 12, 2026)
 
@@ -531,7 +554,9 @@ The `BetaManagedAgentsModelConfig` object (used when creating/updating an agent)
 - `BetaManagedAgentsEffortXhigh`
 - `BetaManagedAgentsEffortMax`
 
-The model config also accepts a **`speed`** field (`"standard"` or `"fast"`). `"fast"` provides significantly faster output token generation at premium pricing; not all models support it.
+The model config also accepts a **`speed`** field (`"standard"` or `"fast"`). `"fast"` provides significantly faster output token generation at premium pricing; not all models support it (Managed Agents: Claude Opus 5.5, and Opus 5 in research preview; see [Fast Mode](./fast-mode.md)).
+
+> **Opus 4.8 fast mode removed (Nov 30, 2026):** update each agent that sets `speed: "fast"` on `claude-opus-4-8`. To stay on that model, send a `model` object that leaves out `speed` and repeats the settings you want to keep. The update creates a new agent version; to use it, make the same changes as in [When a model is retired](https://platform.claude.com/docs/en/managed-agents/migration#when-a-model-is-retired). Or move to `claude-opus-5-5` and keep `speed: "fast"`.
 
 ```python
 agent = client.beta.agents.create(

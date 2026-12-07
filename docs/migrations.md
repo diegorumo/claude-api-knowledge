@@ -1,6 +1,6 @@
 # Migration Guides
 
-> **Last updated:** 2026-11-16
+> **Last updated:** 2026-12-07
 
 ## Migrating to Claude 4.x Models
 
@@ -72,9 +72,9 @@ client.messages.create(
 )
 ```
 
-### From claude-sonnet-4-5 → claude-sonnet-5-5 (Sonnet 4.5 deprecated)
+### From claude-sonnet-4-5 → claude-sonnet-5-5 (Sonnet 4.5 retired)
 
-> **Deprecated Sep 30, 2026:** `claude-sonnet-4-5-20250929` retires on the Claude API on **Nov 30, 2026**. The official recommended replacement is `claude-sonnet-5-5` (source: platform.claude.com/docs/en/about-claude/model-deprecations). This is **not** a drop-in swap; follow the official [Sonnet 5.5 migration guide, "Migrating from Claude Sonnet 4.5 or earlier"](https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide#migrating-from-sonnet-45). Changes it lists include: prefill, `thinking: {"type": "enabled", "budget_tokens": N}` and non-default `temperature` / `top_p` / `top_k` return 400 errors; requests with no `thinking` field now run with adaptive thinking; Sonnet 4.5 has no effort parameter, so set one explicitly; the same text produces about 30% more tokens. See [MODELS.md](./MODELS.md) for Sonnet 5.5 details.
+> **Retired Nov 30, 2026** (deprecated Sep 30, 2026): `claude-sonnet-4-5-20250929` and `claude-sonnet-4-5` now return an error on the Claude API (still available as a deprecated model on Amazon Bedrock `bedrock-runtime`). The official recommended replacement is `claude-sonnet-5-5` (source: platform.claude.com/docs/en/about-claude/model-deprecations). This is **not** a drop-in swap; follow the official [Sonnet 5.5 migration guide, "Migrating from Claude Sonnet 4.5 or earlier"](https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide#migrating-from-sonnet-45). Changes it lists include: prefill, `thinking: {"type": "enabled", "budget_tokens": N}` and non-default `temperature` / `top_p` / `top_k` return 400 errors; requests with no `thinking` field now run with adaptive thinking; Sonnet 4.5 has no effort parameter, so set one explicitly; the same text produces about 30% more tokens. See [MODELS.md](./MODELS.md) for Sonnet 5.5 details.
 
 ```python
 # Before
@@ -94,7 +94,7 @@ model="claude-sonnet-4-5-20250929"
 model="claude-sonnet-4-6"
 ```
 
-No API changes required. Drop-in replacement with improved capabilities. (Sonnet 4.6 is still Active but is no longer the newest Sonnet; the deprecation notice names `claude-sonnet-5-5` as the replacement.)
+No API changes required. Drop-in replacement with improved capabilities. (Sonnet 4.6 is still Active but is no longer the newest Sonnet; the deprecations page names `claude-sonnet-5-5` as the replacement for the retired Sonnet 4.5.)
 
 ### New in claude-opus-4-8 (v0.105.0, 2026-05-28)
 

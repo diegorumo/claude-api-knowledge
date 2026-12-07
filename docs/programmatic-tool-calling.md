@@ -1,6 +1,6 @@
 # Programmatic Tool Calling
 
-> **Last updated:** 2026-06-22  
+> **Last updated:** 2026-12-07  
 > **Status:** GA (requires `code_execution_20260120` or later)
 
 Programmatic tool calling lets Claude write Python code that invokes your tools from within a [code execution](./tool-use.md#built-in-tools) sandbox, eliminating per-tool model round-trips. Intermediate tool results are never loaded into Claude's context window — only the final code output is. This reduces both latency and input tokens significantly for multi-tool workflows.
@@ -16,16 +16,27 @@ Requires `code_execution_20260120` or `code_execution_20260521`:
 
 | Model ID |
 |----------|
+| `claude-fable-5-2` |
+| `claude-mythos-5-2` |
+| `claude-fable-5-1` |
+| `claude-mythos-5-1` |
 | `claude-fable-5` |
 | `claude-mythos-5` |
+| `claude-mythos-preview` |
+| `claude-opus-5-5` |
+| `claude-opus-5` |
+| `claude-sonnet-5-5` |
+| `claude-sonnet-5` |
+| `claude-haiku-5-5` |
 | `claude-opus-4-8` |
 | `claude-opus-4-7` |
 | `claude-opus-4-6` |
 | `claude-sonnet-4-6` |
 | `claude-opus-4-5-20251101` |
-| `claude-sonnet-4-5-20250929` |
 
-Available on: Claude API, Claude Platform on AWS, Microsoft Foundry. **Not available** on Amazon Bedrock or Vertex AI.
+Available on: Claude API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Microsoft Foundry (hosted on Anthropic). **Not available** on Amazon Bedrock or Vertex AI.
+
+> Model list and platforms from platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling (checked 2026-12-07). `claude-sonnet-4-5-20250929` was removed from the list: it retired on Nov 30, 2026.
 
 Not eligible for Zero Data Retention (ZDR).
 

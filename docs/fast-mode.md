@@ -1,11 +1,11 @@
 # Fast Mode
 
-> **Last updated:** 2026-11-16  
-> **Sources:** platform.claude.com/docs/en/build-with-claude/fast-mode, platform.claude.com/docs/en/about-claude/pricing (Fast mode pricing), platform.claude.com/docs/en/release-notes/overview (Oct 15, Oct 22, Oct 30 and Nov 9, 2026), platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2, platform.claude.com/docs/en/models/opus-5-5/migration-guide, platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed
+> **Last updated:** 2026-12-07  
+> **Sources:** platform.claude.com/docs/en/build-with-claude/fast-mode, platform.claude.com/docs/en/about-claude/pricing (Fast mode pricing), platform.claude.com/docs/en/release-notes/overview (Oct 15, Oct 22, Oct 30, Nov 9 and Nov 30, 2026), platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2, platform.claude.com/docs/en/models/opus-5-5/migration-guide, platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed, platform.claude.com/docs/en/build-with-claude/refusals-and-fallback (Fallback for fast mode requests, 2026-12-07)
 
 **Summary:** Up to 2.5x higher output tokens per second from the same model at premium pricing. Opt in with `speed: "fast"` on a Messages API request.
 
-## Status (Nov 9, 2026)
+## Status (Nov 30, 2026)
 
 | Model                               | Status                    | Beta header                                   | Platforms                                                                                       |
 | ----------------------------------- | ------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -13,12 +13,15 @@
 | Claude Mythos 5.2 (`claude-mythos-5-2`) | Available (verified organizations only) | Not needed | Same platforms as Fable 5.2 per the fast mode page (Foundry ID `claude-mythos-5-2-fast`); the Nov 9 release note and pricing page mention only the Claude API |
 | Claude Opus 5.5 (`claude-opus-5-5`) | Out of research preview   | Not needed (`fast-mode-2026-02-01` still accepted) | Claude API (including Managed Agents); Claude in Microsoft Foundry, deployments hosted on Azure; Claude Models on Google Cloud (Anthropic managed) (since Oct 22, 2026) |
 | Claude Opus 5 (`claude-opus-5`)     | Research preview          | `fast-mode-2026-02-01` required               | Claude API (including Managed Agents)                                                           |
-| Claude Opus 4.8 (`claude-opus-4-8`) | Research preview; **deprecated, removed Nov 30, 2026** | `fast-mode-2026-02-01` required               | Claude API (including Managed Agents)                                                           |
+| Claude Opus 4.8 (`claude-opus-4-8`) | **Removed Nov 30, 2026** (deprecated Oct 30, 2026) | n/a | None: `speed: "fast"` on `claude-opus-4-8` now returns an error |
 
 - **Fable 5.2, Mythos 5.2 and Opus 5.5:** no access request needed. They have a default fast mode rate limit in the Start, Build and Scale usage tiers. On Claude Models on Google Cloud (Google managed), Google Cloud manages rate limits and quotas and sets its own prices. Organizations in the Evaluation tier get it once they move to Start, Build or Scale.
-> ⚠️ **Fast mode on Claude Opus 4.8 is deprecated (Oct 30, 2026) and will be removed on November 30, 2026.** After removal, requests to `claude-opus-4-8` with `speed: "fast"` return an error. The model itself stays available at standard speed. To keep using fast mode, migrate to Claude Opus 5.5 (`claude-opus-5-5`), which needs no beta header. See [Migrating to Claude Opus 5.5 from Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide#migrating-from-claude-opus-4-8): thinking runs on requests that omit `thinking`, the cache minimum drops to 512 tokens, and Priority Tier isn't supported on Opus 5.5.
+> ⚠️ **Fast mode on Claude Opus 4.8 was removed on Nov 30, 2026** (deprecated Oct 30, 2026). Requests to `claude-opus-4-8` with `speed: "fast"` now return an error. Claude Opus 4.8 itself remains available: to stay on it, remove `speed` from your requests. To keep using fast mode, migrate to Claude Opus 5.5 (`claude-opus-5-5`) and keep `speed: "fast"` (no beta header). See [Migrating to Claude Opus 5.5 from Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide#migrating-from-claude-opus-4-8): thinking runs on requests that omit `thinking`, the cache minimum drops to 512 tokens, and Priority Tier isn't supported on Opus 5.5.
+>
+> - **Managed Agents:** update each agent that sets `speed: "fast"` on Claude Opus 4.8. To stay on that model, send a `model` object that leaves out `speed` and repeats the settings you want to keep; the update creates a new agent version (see [Update semantics](https://platform.claude.com/docs/en/managed-agents/agent-setup#update-semantics) and [When a model is retired](https://platform.claude.com/docs/en/managed-agents/migration#when-a-model-is-retired)).
+> - **Fallback:** if your fast mode requests can fall back to Claude Opus 4.8, check that fallback entry. [Fallback for fast mode requests](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#falling-back-from-fast-mode) says what to set for `speed` (with the SDK middleware, `speed: null` on each fallback entry; `"fast"` on an entry whose model has no fast mode makes the API reject the whole request up front).
 
-- **Opus 5 / Opus 4.8:** request access through your account manager or the [waitlist](https://claude.com/fast-mode), and keep sending the beta header.
+- **Opus 5:** request access through your account manager or the [waitlist](https://claude.com/fast-mode), and keep sending the beta header.
 - **Microsoft Foundry:** fast mode has its own model IDs ending in `-fast` (`claude-fable-5-2-fast`, `claude-mythos-5-2-fast`, `claude-opus-5-5-fast`). Send requests to a deployment of the fast model and leave out `speed`; setting `speed` on a standard deployment returns an error. Fable 5.2 / Mythos 5.2: deployments hosted on Anthropic; Opus 5.5: deployments hosted on Azure.
 - **Not available:** Claude Platform on AWS, Amazon Bedrock, the Batch API, and Priority Tier commitments. (The official page lists the supported platforms and the Batch API / Priority Tier exclusions; the platform exclusions here are from the Oct 19 run and weren't restated on the page this run.)
 
@@ -62,7 +65,7 @@ const response = await client.messages.create({
 console.log(response.usage.speed); // "fast" or "standard"
 ```
 
-For Opus 5 and Opus 4.8, add `anthropic-beta: fast-mode-2026-02-01`.
+For Opus 5, add `anthropic-beta: fast-mode-2026-02-01`.
 
 ## Pricing
 
@@ -73,7 +76,9 @@ Applies across the full context window, including requests over 200k input token
 | Claude Fable 5.2                | $16 / MTok     | $80 / MTok     |
 | Claude Mythos 5.2               | $16 / MTok     | $80 / MTok     |
 | Claude Opus 5.5                 | $8 / MTok      | $40 / MTok     |
-| Claude Opus 5 / Claude Opus 4.8 | $10 / MTok     | $50 / MTok     |
+| Claude Opus 5                   | $10 / MTok     | $50 / MTok     |
+
+Claude Opus 4.8 is no longer on the pricing page's fast mode table (its fast mode was removed Nov 30, 2026; it was $10 / $50).
 
 Prompt caching multipliers and data residency multipliers apply on top of fast mode pricing.
 

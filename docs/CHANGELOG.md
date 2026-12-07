@@ -1,5 +1,71 @@
 # Knowledge Base Changelog
 
+## 2026-12-07 — Incremental Update
+
+Sources:
+
+- https://platform.claude.com/docs/en/release-notes/overview.md (new entries: Nov 30, Dec 1, Dec 3 and Dec 4, 2026; the Nov 30 entry was published after the 2026-11-30 run)
+- https://platform.claude.com/docs/en/about-claude/models/overview.md (redirects to https://platform.claude.com/docs/en/models/overview.md)
+- https://platform.claude.com/docs/en/about-claude/model-deprecations.md
+- https://platform.claude.com/docs/en/about-claude/pricing.md
+- https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide.md
+- https://platform.claude.com/docs/en/build-with-claude/fast-mode.md
+- https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md
+- https://platform.claude.com/docs/en/managed-agents/agent-setup.md
+- https://platform.claude.com/docs/en/managed-agents/migration.md
+- https://platform.claude.com/docs/en/managed-agents/amazon-bedrock.md
+- https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md
+- https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md
+- https://platform.claude.com/docs/en/build-with-claude/message-threads.md
+- https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling.md
+- https://platform.claude.com/docs/en/manage-claude/analytics-api.md
+- https://platform.claude.com/docs/en/manage-claude/compliance-api.md
+- https://platform.claude.com/docs/en/manage-claude/compliance-content-data.md
+- https://platform.claude.com/docs/en/manage-claude/compliance-sessions.md
+- https://platform.claude.com/docs/en/manage-claude/inference-hooks.md
+- https://platform.claude.com/docs/en/manage-claude/inference-hooks-file-checks.md
+- https://platform.claude.com/docs/en/manage-claude/inference-hooks-configuration.md
+- https://platform.claude.com/docs/en/manage-claude/inference-hooks-endpoint.md
+- https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform.md
+- https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform/authentication.md
+- https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform/behavior.md
+- https://platform.claude.com/docs/en/cli-sdks-libraries/overview.md
+- https://github.com/anthropics/anthropic-sdk-python/releases and https://github.com/anthropics/anthropic-sdk-typescript/releases: **could not fetch** (HTTP 403 from this environment's network proxy; tenth run in a row). Left for the next scheduled run.
+
+### Changes
+
+- **Claude Sonnet 4.5 retired (Nov 30, 2026)** — `claude-sonnet-4-5-20250929` and `claude-sonnet-4-5` now return an error on the Claude API; replacement `claude-sonnet-5-5`. The deprecations page lists it as "Retired"; the models overview says "retired, except on Amazon Bedrock (bedrock-runtime)". Moved from the legacy table to the retired table in `MODELS.md`; removed from the model lists on the prompt caching (cache minimums), structured outputs, message threads and programmatic tool calling pages, matching the official pages; `QUICK-REFERENCE.md`, `migrations.md` and the `README.md` model block updated. (Resolves the open question from the 2026-11-30 run.)
+- **Fast mode removed for Claude Opus 4.8 (Nov 30, 2026)** — `claude-opus-4-8` with `speed: "fast"` now returns an error; the model itself stays Active. Remove `speed` to stay on Opus 4.8, or move to `claude-opus-5-5` with `speed: "fast"`. Managed Agents: update each agent that sets `speed: "fast"` on Opus 4.8 (creates a new agent version). Check fast mode fallback entries that point at Opus 4.8. Updated `fast-mode.md` (status, notes, pricing table: the pricing page now lists only Opus 5 at $10 / $50), `MODELS.md` and `managed-agents.md`.
+- **Claude Enterprise Analytics API: new projects experience (Nov 30, 2026, beta)** — `GET /v1/organizations/analytics/projects`; the classic project endpoint reports classic projects only. New section in `usage-cost-analytics-api.md`.
+- **Compliance API: new projects experience (Nov 30, 2026, beta)** — `is_coordinated: true`, `chan_` IDs, remote sessions with `product_surface: "claude_projects"`, new `project_ids[]` filter on the remote session list. New section in `compliance-api.md` (also corrected the `product_surface` values for remote sessions).
+- **Claude Managed Agents on Amazon Bedrock (Dec 1, 2026, beta)** — operated and billed by AWS, access through AWS IAM; `AnthropicBedrock` client; agents, sessions and memory stores only; different default permission policies. New section in `managed-agents.md`.
+- **Terraform provider (Dec 3, 2026, beta)** — `anthropics/anthropic` on the Terraform Registry; organization and Managed Agents resources; Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed) and Managed Agents on Amazon Bedrock. New file `terraform-provider.md`, added to the index in `README.md`.
+- **Inference hooks file checks (Dec 4, 2026, beta)** — Claude Enterprise organizations can have their AI security server allow or deny some files that members upload on claude.ai before they are stored; file frames, MIP sensitivity labels, settings and coverage. New section in `inference-hooks.md`.
+- **SDK versions** — the SDK overview page now lists Python 2.17.0 and TypeScript 1.17.0 (was 2.14.0 / 1.14.0). Version line in `README.md` updated. Per-release details not verified (changelogs blocked).
+- **Models overview diff** — apart from Sonnet 4.5's retirement, no mismatches: IDs, prices, context, max output, default effort, knowledge cutoffs and retirement dates match `MODELS.md`. While checking model lists, `structured-outputs.md` was also missing `claude-fable-5-2` / `claude-mythos-5-2` and `programmatic-tool-calling.md` was missing several models and a platform; both now match the official pages.
+
+Not verified this run: SDK changelogs (fetch blocked); AWS's documentation for Managed Agents on Amazon Bedrock (request shapes, `execution_identity` values; not fetched); Terraform Registry per-resource arguments (not fetched).
+
+### Files Modified
+
+| File                           | Change                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------- |
+| `terraform-provider.md`        | New: Terraform provider (beta)                                                  |
+| `MODELS.md`                    | Sonnet 4.5 retired; Opus 4.8 fast mode removed; cache minimum row               |
+| `fast-mode.md`                 | Opus 4.8 fast mode removed (status, notes, pricing)                             |
+| `managed-agents.md`            | Managed Agents on Amazon Bedrock; Opus 4.8 fast mode agent update               |
+| `inference-hooks.md`           | File checks (beta)                                                              |
+| `compliance-api.md`            | New projects experience; `project_ids[]` filter; `product_surface` values       |
+| `usage-cost-analytics-api.md`  | `/v1/organizations/analytics/projects`                                          |
+| `prompt-caching.md`            | Sonnet 4.5 removed from cache minimums                                          |
+| `structured-outputs.md`        | Supported model list synced                                                     |
+| `message-threads.md`           | Supported model range updated                                                   |
+| `programmatic-tool-calling.md` | Supported model list and platforms synced                                       |
+| `migrations.md`                | Sonnet 4.5 retired                                                              |
+| `QUICK-REFERENCE.md`           | Sonnet 4.5 moved to retired                                                     |
+| `README.md`                    | SDK versions, index rows and dates, Terraform row, model ID block               |
+| `CHANGELOG.md`                 | This entry                                                                      |
+
 ## 2026-11-30 — Incremental Update
 
 Sources:

@@ -1,6 +1,6 @@
 # Message Threads (beta)
 
-> **Last updated:** 2026-11-09  
+> **Last updated:** 2026-12-07  
 > **Sources:** platform.claude.com/docs/en/build-with-claude/message-threads, platform.claude.com/docs/en/release-notes/overview (Nov 2, 2026), platform.claude.com/docs/en/build-with-claude/refusals-and-fallback  
 > **Status:** Beta since Nov 2, 2026. Beta header: `message-threads-2026-08-12`
 
@@ -15,7 +15,7 @@ Message threads are not the same as [session threads](./managed-agents.md) in Cl
 | Beta header    | `message-threads-2026-08-12` (send it on every request of a thread)                                                    |
 | Endpoint       | `POST /v1/messages` with the `thread` field                                                                            |
 | Platforms      | Claude API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Microsoft Foundry (all beta)    |
-| Models         | All current and legacy models listed on the page, from `claude-fable-5-1` to `claude-sonnet-4-5-20250929` ("beta on every model") |
+| Models         | All current and legacy models listed on the page, from `claude-fable-5-2` to `claude-opus-4-5-20251101` ("beta on every model"; Sonnet 4.5 dropped after its Nov 30, 2026 retirement) |
 | Pricing        | No change to pricing or rate limits                                                                                    |
 | ZDR / HIPAA    | Not eligible. Held in memory, encrypted under a server-managed key, never written to durable storage                   |
 

@@ -1,7 +1,7 @@
 # Usage and Cost Analytics API (beta)
 
-> **Last updated:** 2026-11-30  
-> **Sources:** platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api, platform.claude.com/docs/en/manage-claude/usage-cost-api, platform.claude.com/docs/en/manage-claude/analytics-api, platform.claude.com/docs/en/release-notes/overview (Oct 29, Nov 20 and Nov 23, 2026)  
+> **Last updated:** 2026-12-07  
+> **Sources:** platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api, platform.claude.com/docs/en/manage-claude/usage-cost-api, platform.claude.com/docs/en/manage-claude/analytics-api, platform.claude.com/docs/en/release-notes/overview (Oct 29, Nov 20, Nov 23 and Nov 30, 2026)  
 > **Status:** Beta since Oct 29, 2026. Beta header: `analytics-usage-cost-2026-08-24`
 
 **Summary:** Two Admin API endpoints that report historical token usage and cost for a Claude Console or Claude Enterprise organization, filtered and grouped by model, workspace, API key, actor (user / service account / federated identity / API key), service tier and more. The same endpoints, parameters and response fields serve both kinds of organization.
@@ -280,6 +280,15 @@ These release notes change the numbers returned by the engagement endpoints of t
 | Nov 24, 2026 (announced Nov 23) | Fix: project activity undercount (e.g. messages after a chat moves into a Cowork cloud session) | Get Chat Project Usage `message_count`, `distinct_conversation_count`, `distinct_user_count` (more projects can appear); List User Activity filtered by `project_id` (`message_count`, `distinct_conversation_count`, `last_activity_date`) | Nov 20, 2026 |
 
 With the `project_id` filter, a user's chat `message_count` can be higher than without it, because without the filter some of those messages count in `chat_cowork_unified_metrics.sessions.message_count`. Source: [release notes](https://platform.claude.com/docs/en/release-notes/overview), [Claude Enterprise Analytics API](https://platform.claude.com/docs/en/manage-claude/analytics-api).
+
+## Claude Enterprise Analytics API: new projects experience (Nov 30, 2026, beta)
+
+The Claude Enterprise Analytics API now reports daily usage of the new projects experience (in beta for Claude Enterprise organizations) at **`GET /v1/organizations/analytics/projects`**. The classic project usage endpoint, `GET /v1/organizations/analytics/apps/chat/projects`, reports classic projects only. Source: [Claude Enterprise Analytics API, "How metrics are defined"](https://platform.claude.com/docs/en/manage-claude/analytics-api#how-metrics-are-defined).
+
+- No project ID appears on both endpoints: call both to cover all project usage. Classic project figures can drop as users move to the new experience.
+- Upgrading a classic project archives it and creates a new-experience project with its own `chan_` ID; it can then appear on both endpoints under two IDs, with no field linking them. Its chats stay in the classic project.
+- On the new endpoint, `project_id` starts with `chan_` (not `claude_proj_`), `distinct_session_count` replaces `distinct_conversation_count`, and each row has `project_status` (`active` / `archived`; `null` for a deleted project). `project_name` is `null` for a private, deleted or unnamed project. Same query parameters as the classic endpoint; its `project_id` filter takes `chan_` IDs only.
+- The List User Activity `project_id` filter takes classic project IDs only; a `chan_` ID returns 400.
 
 ## Related
 

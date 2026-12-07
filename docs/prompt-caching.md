@@ -1,6 +1,6 @@
 # Prompt Caching
 
-> **Last updated:** 2026-11-16  
+> **Last updated:** 2026-12-07  
 > **Source:** Anthropic cookbook — demonstrated 3.3x speedup on 187K-token document; platform.claude.com/docs/en/build-with-claude/cache-diagnostics; platform.claude.com/docs/en/build-with-claude/prompt-caching; platform.claude.com/docs/en/about-claude/pricing
 
 ## Overview
@@ -26,12 +26,12 @@ Add `"cache_control": {"type": "ephemeral"}` to content blocks. The API caches e
 
 ## Minimum Token Requirements
 
-Minimums on the Claude API, Claude Platform on AWS, Google Cloud and Microsoft Foundry (source: platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-limitations, checked 2026-10-10; Fable 5.2 / Mythos 5.2 added 2026-11-16):
+Minimums on the Claude API, Claude Platform on AWS, Google Cloud and Microsoft Foundry (source: platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-limitations, checked 2026-10-10; Fable 5.2 / Mythos 5.2 added 2026-11-16; Sonnet 4.5 dropped from the list after its Nov 30, 2026 retirement, checked 2026-12-07):
 
 | Model                                                                                                                  | Minimum Cacheable Tokens |
 | ---------------------------------------------------------------------------------------------------------------------- | ------------------------ |
 | Fable 5.2, Mythos 5.2, Fable 5.1, Mythos 5.1, Opus 5.5, Opus 5, Sonnet 5.5, Fable 5, Mythos 5, Haiku 5.5                | 512 tokens               |
-| Opus 4.8, Sonnet 5, Sonnet 4.6, Sonnet 4.5 (deprecated); retired Opus 4.1 / Opus 4 / Sonnet 4                           | 1,024 tokens             |
+| Opus 4.8, Sonnet 5, Sonnet 4.6; retired Opus 4.1 / Opus 4 / Sonnet 4                                                  | 1,024 tokens             |
 | Mythos Preview, Opus 4.7                                                                                               | 2,048 tokens             |
 | Opus 4.6, Opus 4.5                                                                                                     | 4,096 tokens             |
 | Haiku 4.5                                                                                                              | 4,096 tokens             |

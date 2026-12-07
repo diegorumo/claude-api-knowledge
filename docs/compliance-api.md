@@ -1,7 +1,7 @@
 # Compliance API: Session Transcripts and Activity Feed
 
-> **Last updated:** 2026-11-16  
-> **Sources:** platform.claude.com/docs/en/manage-claude/compliance-sessions, platform.claude.com/docs/en/manage-claude/compliance-activity-feed, platform.claude.com/docs/en/manage-claude/compliance-content-data, platform.claude.com/docs/en/manage-claude/compliance-org-data, platform.claude.com/docs/en/release-notes/overview (Sep 18, Sep 24, Oct 8, Oct 15 and Nov 5, 2026), platform.claude.com/docs/en/manage-claude/compliance-security-posture/overview
+> **Last updated:** 2026-12-07  
+> **Sources:** platform.claude.com/docs/en/manage-claude/compliance-sessions, platform.claude.com/docs/en/manage-claude/compliance-activity-feed, platform.claude.com/docs/en/manage-claude/compliance-content-data, platform.claude.com/docs/en/manage-claude/compliance-org-data, platform.claude.com/docs/en/release-notes/overview (Sep 18, Sep 24, Oct 8, Oct 15, Nov 5 and Nov 30, 2026), platform.claude.com/docs/en/manage-claude/compliance-security-posture/overview
 
 > **Correction (2026-09-27):** Earlier versions of this file listed wrong endpoint paths (`/v1/compliance/sessions`, `/v1/compliance/local-sessions`), wrong `product_surface` values (`claude_cowork`, `claude_for_microsoft_365`), a `Bearer` auth header, and cursor pagination for sessions. All of that has been replaced with what the official docs say. If you built against the old version of this page, re-check your integration. The 2026-09-28 revision on `main` repeated some of these errors (a `claude_for_microsoft_365` surface, a `?product_surface=` filter on a `/v1/compliance/local-sessions` path, and resolving Activity Feed names through the Admin API); those were dropped too.
 
@@ -114,7 +114,7 @@ curl --fail-with-body -sS -G \
   --data-urlencode "limit=100"
 ```
 
-Session objects carry `id` (`cse_`), `organization_uuid`, `user` **or** `agent_id` (`cagt_`, e.g. scheduled tasks; then `started_by_user` names the initiator), `status` (`pending`, `active`, `paused`, `archived`, `failed`), `created_at`, `updated_at`, `product_surface` (currently only `cowork_remote`), `claude_project_id`. `user_ids[]` excludes agent-owned sessions. Deleted sessions are never returned.
+Session objects carry `id` (`cse_`), `organization_uuid`, `user` **or** `agent_id` (`cagt_`, e.g. scheduled tasks; then `started_by_user` names the initiator), `status` (`pending`, `active`, `paused`, `archived`, `failed`), `created_at`, `updated_at`, `product_surface` (`cowork_remote` for Cowork cloud sessions, `claude_projects` for the new projects experience (since Nov 30, 2026), `claude_tag` for Claude Tag sessions started in Slack; string or `null`), `claude_project_id`. `user_ids[]` excludes agent-owned sessions. Deleted sessions are never returned.
 
 Transcript messages carry `id` (`csev_`), `role`, `created_at` (commit time; keep returned order), `content`, `sent_by_user_id` (agent-owned sessions only), and `content_unavailable`. Thinking blocks and images aren't included. Same byte-cap parameters as local. 404 for `pending`, deleted, missing, or out-of-scope sessions.
 
@@ -211,6 +211,26 @@ curl --fail-with-body -sS \
   "has_more": false,
   "next_page": null
 }
+```
+
+## The new projects experience (Nov 30, 2026, beta)
+
+The Compliance API now covers the new projects experience (one ongoing conversation per project, in which Claude coordinates related work and starts a thread for each task), in beta for Claude Enterprise organizations. Sources: [The new projects experience](https://platform.claude.com/docs/en/manage-claude/compliance-content-data#the-new-projects-experience), [List a project's sessions](https://platform.claude.com/docs/en/manage-claude/compliance-sessions#list-a-projects-sessions).
+
+- **Project endpoints** return both kinds of project in one list, with the same fields. `is_coordinated` is `true` for the new projects experience, `false` for classic projects. New-experience IDs start with `chan_` (classic: `claude_proj_`), but treat IDs as opaque and read `is_coordinated`. Endpoints that read a project by ID accept both forms.
+- **Conversations:** a new-experience project holds remote sessions, not chats; `chats_count` counts those sessions (up to 5,000).
+- **Files:** each save gives a file a new ID, and the previous ID then returns 404 (the file isn't gone; list project attachments again for the current ID).
+- **Deletion:** when a user deletes such a project, the API stops returning it and its files, and its sessions are deleted with it. Delete project and Delete file can't delete these projects or their files.
+- **Remote sessions:** the project's conversation and threads run as remote sessions with `product_surface: "claude_projects"`, `claude_project_id` set to the project ID, `user` set to the project owner and `agent_id` `null`. A thread run on a user's machine can also appear as a local session, with no field linking the two. Sessions that started before Nov 12, 2026 are never returned; without a project filter, sessions from before the Compliance API covered these projects for your organization are left out.
+- **`project_ids[]` filter** on `GET /v1/compliance/apps/sessions/remote`: 1–10 IDs of new-experience projects only (`is_coordinated: true`); the request must cover exactly one organization (pass the project's `organization_uuid` as the only `organization_ids[]` value if your key reads several); can't be combined with `user_ids[]`; the projects together can hold up to 5,000 sessions. Breaking a rule returns 400 (Invalid project filter).
+
+```bash
+curl --fail-with-body -sS -G \
+  "https://api.anthropic.com/v1/compliance/apps/sessions/remote" \
+  -H "x-api-key: $ANTHROPIC_COMPLIANCE_ACCESS_KEY" \
+  -H "anthropic-version: 2026-10-21" \
+  --data-urlencode "organization_ids[]=91012d09-e48b-438e-a489-1bebfd8fa6f9" \
+  --data-urlencode "project_ids[]=chan_01Hq7ZkXw3Tn5vB8mRc2LdPy"
 ```
 
 ## Security Posture (Nov 5, 2026, beta)

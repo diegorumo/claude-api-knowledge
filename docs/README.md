@@ -4,6 +4,7 @@ Comprehensive reference documentation for developers building with the Claude AP
 
 **Last full crawl:** 2026-05-30  
 **Last incremental update:** 2026-12-07  
+**Status:** No longer auto-updated (since 2026-12-08). The weekly routine now only emails alerts for breaking changes, deprecations, price changes and new models; check the official docs for anything newer.  
 **SDK versions:** Python 2.17.0, TypeScript 1.17.0 (latest on the SDK overview page, 2026-12-07; new majors Python 2.0.0 / TypeScript 1.0.0 on Oct 21, 2026 send API version `2026-10-21`; SDK changelogs not fetched)  
 **Primary sources:** anthropic-sdk-python, anthropic-sdk-typescript, anthropic-cookbook
 

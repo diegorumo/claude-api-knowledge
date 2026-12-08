@@ -1,32 +1,52 @@
-# Weekly docs sync: routine instructions
+# Weekly Claude API impact alert: routine instructions
 
-These are the instructions for the `claude-api-docs-sync` routine. The routine's own prompt just points here, so changes to how the sync works go through a normal PR on this file.
+These are the instructions for the weekly Claude API routine. The routine's own prompt points here, so changes to how it works go through a normal PR on this file.
 
-You maintain a Claude API knowledge base in this repo (markdown files under `docs/`). Each run is a weekly incremental update. Accuracy matters more than coverage: this is used by developers as a reference.
+**Goal:** email the owner only when a Claude API change is going to impact us. Stay silent otherwise. This routine no longer maintains the knowledge base under `docs/` (it was last updated on 2026-12-07 and is now a frozen snapshot).
 
-## Sources (official only, in this order)
+## Sources (official only)
 
-1. Release notes: https://platform.claude.com/docs/en/release-notes/overview (append `.md` to any platform.claude.com docs URL to get clean markdown)
-2. Models overview: https://platform.claude.com/docs/en/about-claude/models/overview
-3. Any docs page a release note links to, for the details of that change
-4. SDK changelogs: https://github.com/anthropics/anthropic-sdk-python/releases and https://github.com/anthropics/anthropic-sdk-typescript/releases
+1. Release notes: https://platform.claude.com/docs/en/release-notes/overview.md
+2. Model deprecations: https://platform.claude.com/docs/en/about-claude/model-deprecations.md
+3. Pricing: https://platform.claude.com/docs/en/about-claude/pricing.md
+4. Models overview: https://platform.claude.com/docs/en/about-claude/models/overview.md
+5. Any docs page a qualifying release note links to, for the details (dates, replacement, migration steps)
 
-Do not rely on your own memory for model IDs, prices, limits or beta header names. Your training data may be out of date. Take every such fact from a page you fetched this run. Never hard-code a list of "current models" from memory: read the models overview every run and make `docs/MODELS.md` match it.
+Do not rely on your own memory for model IDs, prices or dates. Take every fact from a page you fetched this run.
+
+## What counts as impact (alert on these only)
+
+- A model is deprecated, gets a retirement date, or is retired.
+- A feature, parameter, tool version or beta header is deprecated or removed, or starts returning errors.
+- A breaking API change, a new API version, or a new major SDK version (Python or TypeScript).
+- A price change (up or down) for any model or feature.
+- A new model is launched.
+
+Everything else is not an alert: new beta features, enterprise/admin/compliance/analytics features, docs reorganizations, bug fixes, counting fixes, and new platforms.
 
 ## Steps
 
-1. Read `docs/README.md` and the top of `docs/CHANGELOG.md` to find the date of the last update. Also pick up any items an earlier entry marked as "left for the next scheduled run".
-2. Fetch the release notes and list every entry dated after the last update.
-3. Fetch the models overview and diff it against `docs/MODELS.md` (IDs, pricing, context, max output, default effort, knowledge cutoff, legacy/retired status). Fix any mismatch, even if no release note mentions it.
-4. For each change, fetch the linked docs page and update the relevant file in `docs/` (or create a new one for a new feature area and add it to the index in `docs/README.md`). Include Python and TypeScript examples where useful, copied from or checked against the official page.
-5. Prepend an entry to `docs/CHANGELOG.md`: date, a "Sources" line listing the exact URLs you fetched, one bullet per change (with the release-note date), and a "Files Modified" table. If nothing changed, add a short "No changes detected" entry listing the sources you checked.
-6. Update the last-updated dates in `docs/README.md` for every file you touched.
-7. If you could not fetch a page or aren't sure about a detail, say so in the changelog entry and in the file. Never guess.
+1. Read `.claude/alert-state.md` and note "Release notes covered through".
+2. Fetch the release notes and list every entry dated after that date. Pick out the entries that count as impact.
+3. Fetch the model deprecations page and compare its model status table with the table in `.claude/alert-state.md`. Any status or date change counts as impact, even if no release note mentions it.
+4. For each impact item, fetch the linked page and confirm the model IDs, dates, prices and recommended replacement.
+5. Update `.claude/alert-state.md`:
+   - set "Release notes covered through" to the newest release-note date you read (or today's date if newer and no newer entries exist),
+   - replace the model status table with the current one from the deprecations page,
+   - prepend one line per alert sent this run to "Alert log" (date, one-line summary). If there were no alerts, add nothing to the log.
+6. If there is at least one impact item, send **one** notification with the PushNotification tool (this reaches the owner by phone and email). Put the text inside `<routine_summary>` tags:
+   - First sentence: the most urgent item, with its deadline (it becomes the phone banner and email subject line).
+   - Then one bullet per item: what changed, the exact model ID / parameter, the date it takes effect, and what to switch to, with the official URL.
+   - End with: "Search your code for: `<id>`, `<id>`" listing the exact strings to grep for.
+   - Most urgent first (soonest deadline or already-breaking first).
+7. If there are no impact items, send no notification. Silence means nothing relevant changed.
+8. If a source page could not be fetched, send a short notification saying which page failed, because then the run could not confirm that nothing changed.
 
 ## Delivering the update
 
+The only file this routine changes is `.claude/alert-state.md`. Never edit anything under `docs/`.
+
 - Create a branch named `docs-sync/YYYY-MM-DD` from the latest `main`. Do not push to `main`.
-- Make one commit: `Weekly update - YYYY-MM-DD: <brief summary>`.
-- Push the branch and open a pull request into `main`.
-- PR title: `Weekly docs sync - YYYY-MM-DD: <brief summary>`. If the update includes a new model, a model deprecation or retirement, a price change, or a breaking API change, prefix the title with `[IMPORTANT] `.
-- PR body: a short plain-English "What changed" list at the top (one line per change, most important first), then the source URLs, then the files modified. If nothing changed, still open the PR with just the changelog entry so there's a record that the run happened.
+- Make one commit: `Weekly alert check - YYYY-MM-DD: <N alerts | no alerts>`.
+- Push the branch and open a pull request into `main` with the title `Weekly alert check - YYYY-MM-DD: <N alerts | no alerts>`, and a body listing the alerts sent (or "No impact changes") and the source URLs.
+- The pre-merge checks in the scheduled prompt apply to `.claude/alert-state.md`. For check 3, re-fetch the pages behind every fact in the alert and the state file. For check 4, make sure no model that the deprecations page still lists was dropped from the state table.

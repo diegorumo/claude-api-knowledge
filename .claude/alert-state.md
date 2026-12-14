@@ -2,7 +2,7 @@
 
 Maintained by the weekly routine in `.claude/docs-sync-routine.md`. Do not edit by hand unless you are fixing the state.
 
-**Release notes covered through:** 2026-12-08
+**Release notes covered through:** 2026-12-11
 
 ## Model status (from the model deprecations page)
 

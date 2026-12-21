@@ -2,7 +2,7 @@
 
 Maintained by the weekly routine in `.claude/docs-sync-routine.md`. Do not edit by hand unless you are fixing the state.
 
-**Release notes covered through:** 2026-12-11
+**Release notes covered through:** 2026-12-18
 
 ## Model status (from the model deprecations page)
 
@@ -36,4 +36,6 @@ Maintained by the weekly routine in `.claude/docs-sync-routine.md`. Do not edit 
 
 ## Alert log
 
+- 2026-12-21: Managed Agents cloud sandboxes with `limited` networking: Claude API calls (other org's key, creating/updating agents/sessions/vaults, memory stores) now fail with 400/403/404, rolling out in stages from Dec 14, 2026; move the calls out of the sandbox.
+- 2026-12-21: Claude API/Console/claude.ai TLS certificates moving to P-384 keys (announced Dec 18, 2026); clients on TLS 1.2 without P-384 fail the handshake; enable TLS 1.3 or P-384 and remove cert pins. TLS 1.3 will be required in the future.
 - 2026-12-07: Claude Sonnet 4.5 retired (Nov 30, 2026; switch to `claude-sonnet-5-5`); fast mode removed on Claude Opus 4.8 (Nov 30, 2026; switch to `claude-opus-5-5` or drop `speed`). Sent by the last knowledge-base sync run.
